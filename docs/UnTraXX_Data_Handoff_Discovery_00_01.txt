@@ -1,0 +1,567 @@
+# UnTraXX Data — Handoff 00 → 01
+
+## Origem
+
+**Conversa concluída:**  
+`00 - Discovery e Modelagem de Dados - UnTraXX Data`
+
+**Próxima conversa:**  
+`01 - System Design e Arquitetura - UnTraXX Data`
+
+## 1. Contexto do projeto
+
+UnTraXX Data é um sistema interno de gestão de dados para a UnTraXX.
+
+O projeto surgiu inicialmente como uma discussão sobre criação de uma base oficial em Google Sheets ou MySQL. Durante o Discovery, o escopo evoluiu.
+
+A decisão atual é desenvolver:
+
+> um sistema de informação com banco de dados relacional e painel administrativo web para cadastro, consulta, edição e manutenção dos dados históricos e institucionais da UnTraXX.
+
+O sistema deve permitir que pessoas autorizadas, mesmo sem conhecimento de banco de dados, operem a base por meio de uma interface administrativa.
+
+A base será inicialmente desenvolvida e testada localmente. Depois deverá ser implantada em ambiente acessível pela internet, preferencialmente utilizando a infraestrutura já disponível da UnTraXX caso seja tecnicamente adequada.
+
+## 2. Decisões já fechadas
+
+### 2.1 Banco de dados
+
+A base oficial será relacional.
+
+Direção atual:
+
+- MySQL;
+- desenvolvimento local inicialmente;
+- posterior implantação em produção;
+- schema versionado por migrations;
+- aplicação administrativa como camada de operação;
+- acesso direto às tabelas não será o fluxo normal dos usuários.
+
+Google Sheets deixou de ser a opção principal para a base oficial.
+
+Pode futuramente ser utilizado para exportações, relatórios ou integrações secundárias.
+
+### 2.2 Preenchimento da base
+
+A base oficial deverá nascer vazia.
+
+Não importar automaticamente dados da atual Tabela de Conteúdo do site.
+
+A Tabela de Conteúdo foi utilizada apenas durante o Discovery para compreender o domínio e identificar problemas de modelagem.
+
+O povoamento oficial será realizado manualmente e com curadoria, registro por registro.
+
+No futuro, documentos, arquivos e conteúdos existentes no Drive da UnTraXX poderão ser consultados como fontes para auxiliar essa curadoria.
+
+### 2.3 Identidade canônica
+
+A unidade central é o agente público.
+
+Não haverá, na V1, uma entidade separada obrigatória para a pessoa civil por trás de uma identidade artística.
+
+Exemplos de agentes:
+
+- pessoa;
+- identidade artística;
+- grupo artístico;
+- coletivo;
+- organização.
+
+Nome não funciona como chave.
+
+Todos os registros centrais usam IDs estáveis.
+
+### 2.4 Quem atravessa
+
+“Quem atravessa” não é uma tabela nem um vínculo institucional.
+
+Definição:
+
+> agente que possui pelo menos uma participação registrada em uma ocorrência de um projeto da UnTraXX.
+
+Portanto:
+
+`AGENT → PARTICIPATION → OCCURRENCE → PROJECT`
+
+é o histórico que determina quem atravessou.
+
+Residentes também podem ter atravessado anteriormente.
+
+Fundadores não precisam possuir participação anterior para que seu vínculo institucional exista.
+
+### 2.5 Vínculo institucional
+
+Membership representa relação institucional relativamente estável com a UnTraXX.
+
+Vocabulário aprovado:
+
+- Fundador;
+- Cofundador;
+- Residente.
+
+Participação em projeto ou evento não constitui membership.
+
+### 2.6 Projeto versus ocorrência
+
+Projeto é uma iniciativa conceitual.
+
+Ocorrência é uma realização concreta daquele projeto.
+
+Exemplo abstrato:
+
+`Projeto A`
+
+pode possuir:
+
+- edição 1;
+- edição 2;
+- sessão 3;
+- realização específica em determinada data.
+
+Datas de realização pertencem às ocorrências, não ao projeto conceitual.
+
+### 2.7 Participação
+
+Participation registra que determinado agente participou de determinada ocorrência.
+
+A participação pode possuir informações próprias:
+
+- data;
+- horário;
+- nome de crédito;
+- linguagem exercida;
+- função;
+- identificação programática;
+- observações.
+
+A mesma pessoa pode possuir diferentes funções ou linguagens em diferentes ocorrências.
+
+### 2.8 Linguagem versus função
+
+São conceitos distintos.
+
+**Linguagem:** campo amplo da prática.
+
+Exemplo:
+
+`Música`
+
+**Função:** atividade concreta exercida naquela participação.
+
+Exemplo:
+
+`DJ`
+
+Isso permite:
+
+`Linguagem = Música`  
+`Função = DJ`
+
+ou:
+
+`Linguagem = Registro`  
+`Função = Fotografia`
+
+### 2.9 Projeto versus participação permanente
+
+Foi criada a distinção entre participação numa ocorrência e contribuição contínua para um projeto.
+
+`PROJECT_CONTRIBUTIONS`
+
+registra agentes que constroem, dirigem, curam, pesquisam ou produzem um projeto enquanto projeto.
+
+`PARTICIPATIONS`
+
+registra atuação concreta em uma ocorrência.
+
+### 2.10 Lugares
+
+Uma ocorrência pode utilizar vários lugares.
+
+Por isso:
+
+`OCCURRENCES`
+
+não possui `place_id` direto.
+
+A relação ocorre via:
+
+`OCCURRENCE_PLACES`
+
+### 2.11 Acervo
+
+Arquivos pesados não devem ser armazenados dentro do MySQL.
+
+Direção atual:
+
+- arquivos: Google Drive;
+- metadados: banco;
+- relações entre mídia e agentes/projetos/ocorrências: banco.
+
+### 2.12 Curadoria
+
+Registros canônicos importantes podem ter:
+
+`data_status`
+
+Valores aprovados:
+
+- `draft`;
+- `verified`.
+
+Isso permite cadastrar informação incompleta e complementar posteriormente.
+
+A existência de campos vazios não deve impedir a criação de um agente ou relacionamento quando o fato principal já é conhecido.
+
+## 3. Entidades e tabelas aprovadas
+
+### Agentes
+
+- `AGENTS`
+- `AGENT_ALIASES`
+- `AGENT_LANGUAGES`
+- `MEMBERSHIPS`
+- `AGENT_LINKS`
+
+### Projetos e realizações
+
+- `PROJECTS`
+- `PROJECT_CATEGORY_MAP`
+- `PROJECT_CONTRIBUTIONS`
+- `OCCURRENCES`
+- `OCCURRENCE_PLACES`
+- `PARTICIPATIONS`
+- `PARTICIPATION_LANGUAGES`
+- `PARTICIPATION_ROLES`
+- `PROJECT_LINKS`
+- `OCCURRENCE_LINKS`
+
+### Território
+
+- `PLACES`
+
+### Acervo
+
+- `MEDIA_ASSETS`
+- `AGENT_MEDIA`
+- `PROJECT_MEDIA`
+- `OCCURRENCE_MEDIA`
+
+### Fontes
+
+- `SOURCES`
+- `SOURCE_REFERENCES`
+
+### Camada editorial
+
+- `SITE_SECTIONS`
+- `SITE_SECTION_MEDIA`
+
+### Vocabulários controlados
+
+- `AGENT_TYPES`
+- `LANGUAGES`
+- `MEMBERSHIP_ROLES`
+- `CATEGORIES`
+- `ROLES`
+- `OCCURRENCE_FORMATS`
+- `LINK_TYPES`
+- `MEDIA_TYPES`
+- `PLACE_TYPES`
+
+## 4. Vocabulários aprovados
+
+### AGENT_TYPES
+
+- Pessoa
+- Identidade artística
+- Grupo artístico
+- Coletivo
+- Organização
+
+### LANGUAGES
+
+- Música
+- Performance
+- Artes visuais
+- Registro
+- Iluminação
+- Produção cultural
+- Curadoria
+- Pesquisa
+
+O vocabulário pode crescer quando casos reais justificarem.
+
+### MEMBERSHIP_ROLES
+
+- Fundador
+- Cofundador
+- Residente
+
+### CATEGORIES
+
+- Festa
+- Encontro
+- Formação
+- Pesquisa
+- Sessão
+- Carnaval
+- Ocupação
+- Colaboração
+- Programa
+
+Categorias são combináveis.
+
+### ROLES
+
+- DJ
+- Live act
+- Performance
+- VJ
+- Artista visual
+- Fotografia
+- Vídeo
+- Iluminação
+- Produção
+- Produção executiva
+- Curadoria
+- Direção artística
+- Pesquisa
+- Mediação
+- Facilitador(a)
+- Palestrante
+- Expositor(a)
+- Convidado(a)
+
+`Convidado(a)` funciona como fallback quando a função mais específica ainda não estiver definida.
+
+### OCCURRENCE_FORMATS
+
+- Presencial
+- Online
+- Híbrido
+
+### LINK_TYPES
+
+- Site
+- Instagram
+- SoundCloud
+- Spotify
+- YouTube
+- Bandcamp
+- TikTok
+- LinkedIn
+- Resident Advisor
+- Ingressos
+- Página do evento
+- Outro
+
+### MEDIA_TYPES
+
+- Fotografia
+- Cartaz
+- Arte gráfica
+- Identidade visual
+- Vídeo
+- Áudio
+- Capa
+- Logo
+- Documento
+- Outro
+
+### PLACE_TYPES
+
+- Casa de shows / clube
+- Bar
+- Galeria / espaço cultural
+- Espaço público
+- Centro cultural / instituição
+- Espaço independente
+- Espaço comercial
+- Residência / espaço privado
+- Cidade / território
+- Outro
+
+## 5. Convenção de IDs
+
+Prefixos aprovados:
+
+- `AGT-` Agent
+- `ALS-` Alias
+- `MEM-` Membership
+- `PRJ-` Project
+- `PCT-` Project contribution
+- `OCC-` Occurrence
+- `PAR-` Participation
+- `PLC-` Place
+- `MED-` Media
+- `SRC-` Source
+- `SEC-` Site section
+- `ATP-` Agent type
+- `LNG-` Language
+- `MRO-` Membership role
+- `CAT-` Category
+- `ROL-` Role
+- `OFM-` Occurrence format
+- `LTP-` Link type
+- `MDT-` Media type
+- `PLT-` Place type
+
+Links comuns não precisam possuir IDs canônicos próprios.
+
+## 6. Regras de integridade conceituais
+
+- não usar nomes como chaves;
+- uma célula/campo não deve armazenar listas de entidades;
+- relacionamentos devem usar IDs/FKs;
+- preservar histórico em vez de sobrescrever fatos;
+- evitar exclusão destrutiva de registros históricos;
+- entidade pode existir antes de seus relacionamentos;
+- projeto pode existir antes dos participantes;
+- agente pode existir antes do projeto;
+- relacionamentos são criados quando os fatos forem conhecidos;
+- informações deriváveis não devem ser duplicadas;
+- “quem atravessa” é derivado das participações;
+- projeto e ocorrência são diferentes;
+- vínculo institucional e participação são diferentes;
+- linguagem e função são diferentes;
+- dados editoriais do site não determinam o schema canônico.
+
+## 7. Requisito operacional central
+
+A complexidade relacional não pode ser exposta ao usuário final.
+
+Uma pessoa como Gabriel deve conseguir operar o sistema sem conhecer:
+
+- PK;
+- FK;
+- tabelas de junção;
+- IDs técnicos;
+- normalização.
+
+Exemplo esperado:
+
+Ao cadastrar um agente, a interface pode permitir no mesmo fluxo:
+
+- nome;
+- tipo;
+- linguagens;
+- links;
+- bio;
+- vínculo, quando houver.
+
+O sistema cria ou relaciona os registros necessários por baixo.
+
+Ao registrar uma participação:
+
+- procurar agente existente;
+- criar rapidamente um agente caso não exista;
+- selecionar ocorrência;
+- selecionar linguagem;
+- selecionar função;
+- completar dados opcionais;
+- salvar.
+
+## 8. CRUD e manutenção
+
+O painel deve permitir:
+
+- criar;
+- consultar;
+- buscar;
+- editar;
+- complementar dados;
+- adicionar relações;
+- desativar/arquivar;
+- excluir somente quando seguro e apropriado.
+
+A edição de uma entidade e a criação de uma nova relação são conceitos diferentes.
+
+Exemplo:
+
+adicionar Instagram = editar/complementar agente;
+
+participar de novo evento = criar nova participação.
+
+## 9. Direção tecnológica atual — ainda não fechada
+
+Há uma hipótese forte:
+
+- MySQL;
+- Laravel;
+- Filament;
+- Google Drive para arquivos.
+
+Porém Laravel + Filament **não está oficialmente aprovado ainda**.
+
+A conversa 01 deverá comparar e validar a stack antes de congelá-la.
+
+Alternativas tecnicamente plausíveis devem ser consideradas, especialmente em relação a:
+
+- HostGator;
+- facilidade de deploy;
+- painel administrativo;
+- autenticação;
+- permissões;
+- migrations;
+- manutenção;
+- integração futura com Python;
+- custo operacional.
+
+## 10. Ambientes
+
+Direção aprovada:
+
+### Desenvolvimento
+
+- aplicação local;
+- banco local;
+- dados fictícios/teste;
+- migrations reproduzíveis.
+
+### Produção
+
+- aplicação web;
+- banco MySQL;
+- autenticação;
+- acesso por usuários autorizados;
+- base oficial.
+
+O povoamento histórico oficial deve começar somente depois de o software estar suficientemente validado.
+
+## 11. Objetivo da conversa 01
+
+Transformar o domínio já aprovado em uma arquitetura de software implementável.
+
+A conversa 01 deverá fechar:
+
+- requisitos funcionais;
+- requisitos não funcionais;
+- fluxos de usuário;
+- usuários e permissões;
+- stack;
+- arquitetura da aplicação;
+- schema físico;
+- constraints e índices;
+- estratégia de IDs;
+- migrations;
+- UX administrativa;
+- gerenciamento do acervo;
+- integração com Google Drive, se aplicável;
+- segurança;
+- ambientes;
+- backups;
+- deploy;
+- critérios de aceite;
+- plano de testes;
+- handoff para implementação.
+
+## 12. Gate
+
+O Discovery e a modelagem de domínio estão concluídos.
+
+**G1 — Pronto para projetar: APROVADO.**
+
+A próxima etapa é System Design.
+
+O G2 só deverá ser aprovado quando a implementação puder ser entregue ao Codex sem que ele precise inventar decisões fundamentais de produto ou arquitetura.
