@@ -24,23 +24,7 @@ No diretório `app/`:
 
 `/` redireciona para o painel. Não há cadastro público. Os papéis fixos são **Admin** (inclusive usuários, vocabulários e exclusão física excepcional), **Editor** (curadoria) e **Viewer** (leitura). Inativar uma conta derruba seu acesso inclusive em sessões já abertas.
 
-Nesta máquina, a validação usou binários locais em `../../.runtime/`, fora do repositório Git: PHP em `../../.runtime/php/php.exe`, Composer em `../../.runtime/composer.phar` e MySQL em `../../.runtime/mysql-8.4.11-winx64/`. O `.env` local já aponta para a porta MySQL `3307`. Esses processos temporários não são serviços instalados e precisam ser iniciados novamente após encerrados. Em outras máquinas, use as instalações normais de PHP/Composer/MySQL e ajuste o `.env`.
-
-Para reabrir esta instalação local, em um PowerShell no diretório `app/`, inicie o MySQL em primeiro plano:
-
-```powershell
-$mysqlRoot = (Resolve-Path '..\..\.runtime\mysql-8.4.11-winx64').Path
-& (Join-Path $mysqlRoot 'bin\mysqld.exe') --no-defaults "--basedir=$mysqlRoot" "--datadir=$mysqlRoot\data" --bind-address=127.0.0.1 --port=3307 --console
-```
-
-Em outro PowerShell no mesmo diretório, crie o Admin inicial se ainda não existir e inicie o painel:
-
-```powershell
-& '..\..\.runtime\php\php.exe' artisan untraxx:create-admin
-& '..\..\.runtime\php\php.exe' artisan serve --host=127.0.0.1 --port=8000
-```
-
-Mantenha os dois processos abertos durante o uso. As senhas ficam apenas nos arquivos locais ignorados pelo Git; o comando de Admin recebe a senha sem exibi-la no terminal.
+Use as instalações locais de PHP, Composer e MySQL disponíveis na sua máquina. O exemplo de `DB_PORT` em `.env.example` é `3306`; ajuste-o se o MySQL usar outra porta. O comando de criação de Admin recebe a senha sem exibi-la no terminal.
 
 ### Testes
 
