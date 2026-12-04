@@ -1,68 +1,120 @@
-# UnTraXX Data — V1
+# UnTraXX Data — operação local da V1
 
-Sistema administrativo interno de gestão de dados históricos e institucionais. Esta implementação segue o `UnTraXX_Data_System_Design_V1_Revisado.md` em `../docs/`, com o roteiro do handoff G2. Os cinco módulos centrais são **Agentes, Projetos, Ocorrências, Lugares e Fontes**. A base oficial começa sem registros históricos; o seeder inclui somente os oito vocabulários estruturais aprovados.
+Para objetivo, funcionalidades e permissões, consulte o [README principal](../README.md). Este arquivo concentra os procedimentos operacionais. Os [documentos aprovados e relatórios](../docs/README.md) preservam as decisões e evidências de cada etapa.
 
 ## Requisitos
 
-- PHP 8.3 ou superior, com `curl`, `fileinfo`, `intl`, `mbstring`, `openssl`, `pdo_mysql` e `zip` habilitados.
-- Composer 2, MySQL com InnoDB e `utf8mb4` (validado localmente com MySQL 8.4.11).
-- Acesso ao MySQL para criar dois bancos separados: aplicação e testes.
-- Não é necessário Node, fila, Redis, cron ou serviço residente para o painel Filament desta V1. Os assets do Filament são publicados pelo Composer.
+- PHP 8.3+ e Composer 2. Use `composer check-platform-reqs` para conferir os requisitos exatos do lock e das ferramentas de teste.
+- Extensões usadas pelo stack: `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `hash`, `iconv`, `intl`, `json`, `libxml`, `mbstring`, `openssl`, `pcre`, `pdo`, `pdo_mysql`, `phar`, `session`, `tokenizer`, `xml`, `xmlreader`, `xmlwriter` e `zip`; algumas já são integradas ao PHP.
+- MySQL com InnoDB e `utf8mb4`, validado localmente com 8.4.11. Dois bancos separados: desenvolvimento e **untraxx_data_test**.
+- `sqlite3`/`pdo_sqlite` não são usados pela configuração MySQL da V1. `fileinfo` é exigida por Flysystem/MIME e OpenSpout; `zip` é exigida por `openspout/openspout`, instalado via Filament. Ambas são necessárias para satisfazer o lock, mesmo sem funcionalidades de exportação expostas na V1.
+- Não é necessário Node, worker, Redis ou cron para o painel. Os assets nativos são publicados pelo Composer; o CSS complementar está em `public/css/untraxx-panel.css`.
 
-As versões resolvidas no desenvolvimento estão travadas em `composer.lock`: PHP 8.3.35, Laravel 13.36.0 e Filament 5.10.2 foram usados na validação local. Verifique os requisitos de PHP e extensões reais da hospedagem antes do staging.
+Versões resolvidas: [composer.lock](composer.lock). PHP 8.3.35, Laravel 13.36.0 e Filament 5.10.2 são as versões validadas localmente. Os scripts genéricos `composer setup`/`dev` do esqueleto Laravel não são o procedimento deste painel: siga os comandos explícitos abaixo, sem instalar Node ou migrar implicitamente uma base existente.
 
-## Instalação local
+## Instalação em ambiente novo
 
-No diretório `app/`:
+Todos os comandos desta seção partem de `app/`, com PHP e Composer disponíveis no terminal.
 
-1. Crie um banco MySQL vazio `untraxx_data` e um usuário com acesso a ele. Crie **outro banco isolado** `untraxx_data_test` para os testes.
-2. Execute `composer install`.
-3. Copie `.env.example` para `.env` e configure `APP_URL`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` e `DB_PASSWORD`. Mantenha `.env` fora de Git.
-4. Execute `php artisan key:generate` e `php artisan migrate --seed`.
-5. Execute `php artisan untraxx:create-admin`. O comando solicita nome, e-mail e senha de no mínimo 12 caracteres; nenhuma conta com senha conhecida é criada por seed.
-6. Execute `php artisan serve --host=127.0.0.1 --port=8000` e abra `http://127.0.0.1:8000/admin`.
+1. Crie `untraxx_data` e `untraxx_data_test` em MySQL com `utf8mb4`. Use credenciais próprias, sem usuário `root` na aplicação; preferencialmente conceda ao usuário de testes acesso somente à base descartável.
+2. Execute `composer install`, preservando o lock.
+3. Execute `Copy-Item .env.example .env` no PowerShell (ou `cp .env.example .env` em shell compatível). **Não sobrescreva um .env existente.**
+4. Configure `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT`, `DB_DATABASE=untraxx_data`, `DB_USERNAME` e `DB_PASSWORD`. A porta do exemplo é 3306; o ambiente portátil atual usa 3307.
+5. Ajuste `APP_URL=http://127.0.0.1:8000`. Mantenha `APP_ENV=local`, `SESSION_DRIVER=file` e `CACHE_STORE=file`. `APP_DISPLAY_TIMEZONE` é opcional; padrão `America/Sao_Paulo`.
+6. Gere a chave **somente na instalação nova**: `php artisan key:generate`. Não substitua a chave de ambiente já utilizado.
+7. Execute `php artisan migrate --seed`. Não há dados históricos nem usuários nos seeds.
+8. Execute `php artisan untraxx:create-admin`. Informe nome, e-mail e senha com no mínimo 12 caracteres; a senha não aparece no terminal. Não há registro público ou conta com senha fixa.
+9. Execute `php artisan serve --host=127.0.0.1 --port=8000` e abra [o painel](http://127.0.0.1:8000/admin). `/` redireciona para `/admin`; encerrar esse terminal com Ctrl+C para o PHP.
 
-`/` redireciona para o painel. Não há cadastro público. Os papéis fixos são **Admin** (inclusive usuários, vocabulários e exclusão física excepcional), **Editor** (curadoria) e **Viewer** (leitura). Inativar uma conta derruba seu acesso inclusive em sessões já abertas.
+Não regenere o Admin nem execute a instalação novamente em uma base já preparada. Leia o procedimento de atualização antes de migrar dados existentes.
 
-Use as instalações locais de PHP, Composer e MySQL disponíveis na sua máquina. O exemplo de `DB_PORT` em `.env.example` é `3306`; ajuste-o se o MySQL usar outra porta. O comando de criação de Admin recebe a senha sem exibi-la no terminal.
+## Ambiente portátil existente no Windows
 
-### Testes
+A pasta `.runtime/` fica na raiz do projeto e é inteiramente ignorada. Ela contém ferramentas, configuração PHP, dados MySQL e backups privados; não faz parte de um clone Git. Não reinstale nem inicialize outro datadir para usar o ambiente já existente.
 
-Copie `.env.example` para `.env.testing` e configure nele `APP_ENV=testing`, `APP_KEY` e a conexão MySQL de testes. O `phpunit.xml` fixa `DB_DATABASE=untraxx_data_test`; confira que ela é diferente da base de trabalho. Então execute:
+No PowerShell, a partir de `app/`:
 
-```sh
-php artisan test
+```powershell
+$phpLocal = (Resolve-Path '..\.runtime\php\php.exe').Path
+$env:Path = (Split-Path $phpLocal) + ';' + $env:Path
+& $phpLocal -v
+& $phpLocal --ini
+& $phpLocal '..\.runtime\composer.phar' check-platform-reqs
+& $phpLocal artisan list
+& $phpLocal artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Os testes recriam as tabelas do banco de testes e usam apenas nomes e dados fictícios. Nunca aponte `.env.testing` para a base oficial. Para demonstrar uma reconstrução integral **somente em banco local descartável**, use `php artisan migrate:fresh --seed --force`; esse comando apaga todas as tabelas do banco selecionado.
+O ajuste de PATH acima vale apenas para esse terminal e permite que subprocessos encontrem o mesmo PHP. `php.ini` fica junto ao executável; não copie DLLs para diretórios do Windows. Se houver bloqueio por Controle de Aplicativo, consulte o diagnóstico no [relatório de encerramento](../LOCAL_CLOSURE_REPORT.md) antes de qualquer mudança de ambiente.
 
-### Roteiro de verificação humana
+MySQL deve estar em execução antes do Artisan. Para iniciar **somente se ainda não houver servidor usando esse datadir/porta**, abra outro terminal na raiz do projeto:
 
-1. Entrar como Admin; criar um agente e um projeto fictícios.
-2. Criar uma ocorrência do projeto, um lugar e uma participação usando o cadastro rápido de agente. Confirmar que o agente recém-criado foi selecionado.
-3. Adicionar funções e linguagens separadamente, um link do tipo Acervo e uma fonte ligada ao registro.
-4. Buscar o agente por nome e alias; abrir “Quem atravessa” e confirmar a derivação via participação → ocorrência → projeto.
-5. Complementar um registro em preenchimento, marcá-lo como verificado, arquivar um projeto/agente/lugar e conferir que o histórico continua legível.
-6. Conferir a navegação como Editor e Viewer e o bloqueio após inativação da conta.
+```powershell
+$mysqlLocal = (Resolve-Path '.runtime\mysql-8.4.11-winx64').Path
+& "$mysqlLocal\bin\mysqld.exe" --no-defaults "--basedir=$mysqlLocal" "--datadir=$mysqlLocal\data" --port=3307 --bind-address=127.0.0.1 --console
+```
 
-Use dados fictícios e o banco local para esse roteiro. A verificação equivalente em staging depende de autorização específica.
+Preserve os demais parâmetros de uma configuração existente se forem diferentes. O datadir atual contém as bases persistidas. Nunca use `--initialize` nesse diretório.
 
-## Uso e integridade
+Para encerrar: Ctrl+C no terminal do Artisan; depois, com uma conta MySQL que tenha permissão SHUTDOWN:
 
-- Datas parciais não são inventadas. Se uma fonte tiver apenas ano conhecido, deixe `source_date` vazio e registre o ano em `notes`.
-- Os IDs canônicos prefixados e ULIDs não são editáveis. Todas as FKs físicas usam `RESTRICT` em exclusão e atualização.
-- Agentes, projetos, lugares e usuários podem ser inativados/arquivados conforme a entidade; a relação histórica continua consultável.
-- “Quem atravessa” é uma consulta derivada, sem tabela ou flag própria.
-- O vínculo polimórfico de fontes usa um morph map fechado. Criação e exclusão física do alvo usam a mesma trava de linha no MySQL. Não exclua esses registros com SQL direto.
-- Hard delete é reservado a Admin e a registros criados por engano; referências, histórico e dependências impedem a operação até uma decisão explícita de curadoria. As ações auxiliares (aliases, links e pivots) são individuais.
-- Os seeds estruturais possuem IDs literais estáveis, são idempotentes e não sobrescrevem renomeações feitas por Admin. Não importe a tabela do site nem dados históricos automaticamente.
+```powershell
+& "$mysqlLocal\bin\mysqladmin.exe" --protocol=tcp --host=127.0.0.1 --port=3307 --user=root --password shutdown
+```
 
-## Manutenção e preparação para staging
+A senha é solicitada interativamente. Não a coloque no comando, em scripts versionados ou no relatório. Não finalize MySQL à força. Não inicie uma segunda instância nem remova o mapeamento de unidade usado por processos existentes enquanto estiverem em execução.
 
-- Evolua o schema somente por migrations versionadas. Em bases com dados, use `php artisan migrate --force` e rode os seeds estruturais de forma controlada; **nunca** `migrate:fresh` em staging ou produção.
-- Configure `APP_DEBUG=false`, `APP_URL` com HTTPS, sessão/cookies adequados e document root apontando exclusivamente para `public/`. Guarde `.env` e backups fora do diretório público.
-- Confirme na HostGator Plano M: versão de PHP, todas as extensões, MySQL/InnoDB/`utf8mb4`, acesso SSH, Composer/Artisan, permissões de `storage/` e `bootstrap/cache/`, publicação dos assets Filament, HTTPS e a capacidade de restaurar backup.
-- Faça backup fora da hospedagem e teste restauração antes da primeira carga oficial e antes de migrations de risco. Frequência semanal é proposta inicial, a rever conforme o volume de curadoria.
-- O reset de senha só deve ser habilitado operacionalmente quando o correio de saída for configurado e testado; no local, `MAIL_MAILER=log` não envia mensagens reais.
+## Testes seguros
 
-O staging e a produção são fases posteriores, sujeitas a autorização e validação próprias. Consulte `../IMPLEMENTATION_REPORT.md` para o estado das fases A–F e as evidências de teste.
+A suíte recria tabelas **exclusivamente em untraxx_data_test**. Nenhum roteiro destrutivo deve usar a base de desenvolvimento.
+
+1. Prepare `.env.testing` a partir do exemplo sem sobrescrever arquivo existente; configure `APP_ENV=testing`, uma `APP_KEY` válida e credenciais/porta MySQL da base descartável.
+2. Confirme que `DB_DATABASE=untraxx_data_test`, `DB_CONNECTION=mysql` e `DB_URL` está vazio. Não deixe configuração Laravel em cache durante os testes.
+3. Em `app/`, execute:
+
+```powershell
+php artisan test
+php vendor/bin/pint --test
+```
+
+`phpunit.xml` força ambiente, conexão e nome da base. Antes de `RefreshDatabase` ou de migrations destrutivas, `Tests\Support\SafeTestDatabase` recusa ambiente diferente de testing, configuração em cache, conexão diferente de mysql, nome diferente de untraxx_data_test, URL alternativa ou divergência no resultado real de `SELECT DATABASE()`.
+
+Para a execução direta sem cache de resultados:
+
+```powershell
+php vendor/phpunit/phpunit/phpunit --do-not-cache-result --no-logging
+```
+
+A suíte inclui cenários de falha/transação, três perfis, sessão inativa, último Administrador, vocabulários, criação contextual e migration de Tipos de fonte. Os resultados atuais e sua comparação com **63 testes / 872 asserções** estão no [relatório de encerramento](../LOCAL_CLOSURE_REPORT.md).
+
+Não remova a proteção para contornar uma falha. Não use `migrate:fresh`, `db:wipe` ou `truncate` na base de trabalho. Para repetição manual com gravações fictícias, use ambiente separado e banco descartável, nunca registros históricos locais.
+
+## Migrations, seeds e bases existentes
+
+Os oito catálogos originais recebem 69 valores com IDs fixos. O seeder é idempotente e não sobrescreve nomes renomeados pelo Administrador. Tipos de fonte não recebe uma lista arbitrária.
+
+Antes de atualizar uma base com dados:
+
+1. Confirme ambiente e conexão, faça backup consistente e reserve uma janela sem gravações concorrentes.
+2. Confira `php artisan migrate:status` e execute somente `php artisan migrate`; em implantação autorizada, use `--force`. Execute seeds estruturais apenas quando previstos para a versão.
+3. A migration `2026_12_02_000001_create_source_types.php` acrescenta `source_types` e `sources.source_type_id` com FK `RESTRICT`. Preserva exatamente o texto legado `sources.source_type`, IDs, autoria, datas e referências.
+4. NULL/vazios continuam sem tipo. Espaços, capitalização e Unicode equivalentes reutilizam o tipo; colisões que poderiam misturar significados interrompem o preflight. Não há mesclagem automática de sinônimos ou correção de grafia.
+5. Confira contagens, tipos associados, referências e dados originais após migrar. Mantenha a coluna legada para conferência.
+6. MySQL confirma DDL implicitamente: falha pode deixar as estruturas aditivas criadas. O backfill de dados é transacional e admite retomada. O rollback recusa descartar tipos ou escolhas posteriores; planeje reversão explícita ou restauração testada.
+
+A migration já foi aplicada ao desenvolvimento local no incremento de vocabulários. Esta preparação de encerramento não exige reaplicá-la. Veja [as evidências anteriores de backup e preservação](../VOCABULARY_REPORT.md).
+
+## Manutenção e limites operacionais
+
+- IDs prefixados + ULID não são editáveis. FKs físicas usam `RESTRICT`; referências polimórficas dependem também de validação/travas na aplicação. Não exclua alvos por SQL direto.
+- Arquivar mantém a história. Exclusão física por Administrador é excepcional; dependências e proveniência bloqueiam a operação com mensagem.
+- Datas incompletas não são inventadas. Ano isolado de Fonte deve ser registrado em notas, deixando a data vazia. Ocorrência que atravessa a meia-noite precisa de data final posterior.
+- Timestamps de auditoria são persistidos em UTC e apresentados no fuso configurado; DATE/TIME de programação preservam os valores informados.
+- “Quem atravessa” é uma consulta de domínio derivada, sem aba administrativa. Outros nomes, status e papéis têm rótulos em português.
+- Reset de senha exige correio configurado/testado antes de uso operacional; `MAIL_MAILER=log` não envia e-mails reais.
+- Mantenha `.env`, `.env.testing`, credenciais Composer, datadir, backups e logs fora do Git e do diretório público.
+
+## Próximos ambientes
+
+Staging e produção não foram realizados. A HostGator Plano M requer autorização e verificação real de PHP/extensões, MySQL, SSH/Composer/Artisan, HTTPS, assets, permissões de `storage/` e `bootstrap/cache/`, document root exclusivamente em `public/`, `APP_DEBUG=false` e sessão/cookies adequados.
+
+Teste restauração de backup em base isolada antes de carga oficial; depois execute o roteiro funcional nos três perfis em staging, incluindo proveniência, arquivamento e revogação de sessão. Código/migrations/seeds podem ser promovidos; dados fictícios não. A prontidão local não substitui esse aceite.

@@ -1,5 +1,7 @@
 # UnTraXX Data V1 — Relatório técnico de implementação local
 
+> Estado documental: Marco histórico da implementação inicial (15/10/2026). Para o estado consolidado e a regressão atual, consulte [LOCAL_CLOSURE_REPORT.md](LOCAL_CLOSURE_REPORT.md) e o [README operacional](app/README.md). As evidências abaixo permanecem vinculadas às respectivas datas.
+
 **Data:** 15/10/2026  
 **Escopo:** fases A–F do `UnTraXX_Data_Handoff_Codex_G2.md`. O G2 foi aprovado pelo solicitante. `docs/UnTraXX_Data_System_Design_V1_Revisado.md` foi usado como fonte normativa principal. Os cinco documentos do pacote foram lidos antes da implementação. Nenhum outro projeto foi alterado; não houve publicação remota nem deploy.
 
