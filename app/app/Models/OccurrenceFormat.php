@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-class OccurrenceFormat extends CanonicalModel
+class OccurrenceFormat extends Vocabulary
 {
     protected $table = 'occurrence_formats';
 

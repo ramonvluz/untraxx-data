@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Roles\Schemas;
 
-use Filament\Forms\Components\TextInput;
+use App\Filament\Forms\VocabularyFields;
 use Filament\Schemas\Schema;
 
 class RoleForm
@@ -10,7 +10,7 @@ class RoleForm
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->label('Nome')->required()->maxLength(160)->unique(ignoreRecord: true),
+            VocabularyFields::name(),
         ]);
     }
 }

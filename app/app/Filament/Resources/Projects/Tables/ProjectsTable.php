@@ -16,11 +16,12 @@ class ProjectsTable
     {
         return $table->columns([
             TextColumn::make('name')->label('Nome')->searchable()->sortable(),
-            TextColumn::make('data_status')->label('Curadoria')->formatStateUsing(fn (string $state) => $state === 'verified' ? 'Verificado' : 'Em preenchimento'),
+            TextColumn::make('data_status')->label('Status dos dados')->formatStateUsing(fn (string $state) => $state === 'verified' ? 'Verificado' : 'Em preenchimento'),
             IconColumn::make('is_active')->label('Ativo')->boolean(),
             TextColumn::make('updated_at')->label('Alterado em')->dateTime('d/m/Y H:i')->sortable(),
         ])->filters([
-            SelectFilter::make('data_status')->label('Curadoria')->options(['draft' => 'Em preenchimento', 'verified' => 'Verificado']),
+            SelectFilter::make('categories')->label('Categoria')->relationship('categories', 'name')->multiple()->searchable(),
+            SelectFilter::make('data_status')->label('Status dos dados')->options(['draft' => 'Em preenchimento', 'verified' => 'Verificado']),
             TernaryFilter::make('is_active')->label('Ativo'),
         ])->recordActions([ViewAction::make(), EditAction::make()]);
     }

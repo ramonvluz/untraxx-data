@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Projects\Schemas;
 
+use App\Filament\Forms\VocabularyFields;
+use App\Models\Category;
 use App\Models\Project;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -22,8 +24,8 @@ class ProjectForm
                     ? 'Já existe um projeto com este nome. Confira antes de continuar.'
                     : 'Nomes iguais são permitidos quando representam projetos distintos.'),
             Textarea::make('description')->label('Descrição')->columnSpanFull(),
-            Select::make('categories')->label('Categorias')->multiple()->relationship('categories', 'name')->searchable()->preload(),
-            Select::make('data_status')->label('Curadoria')->options(['draft' => 'Em preenchimento', 'verified' => 'Verificado'])->required()->default('draft'),
+            VocabularyFields::select(Select::make('categories')->label('Categorias')->multiple()->relationship('categories', 'name'), Category::class, 'Nova categoria'),
+            Select::make('data_status')->label('Status dos dados')->options(['draft' => 'Em preenchimento', 'verified' => 'Verificado'])->required()->default('draft'),
             Toggle::make('is_active')->label('Ativo para novos vínculos')->default(true),
             Textarea::make('notes')->label('Notas')->columnSpanFull(),
         ]);

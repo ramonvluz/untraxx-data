@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-class LinkType extends CanonicalModel
+class LinkType extends Vocabulary
 {
     protected $table = 'link_types';
 

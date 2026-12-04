@@ -7,5 +7,7 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateUser extends CreateRecord
 {
+    protected static ?string $title = 'Novo usuário';
+
     protected static string $resource = UserResource::class;
 }

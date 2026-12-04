@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-class Language extends CanonicalModel
+class Language extends Vocabulary
 {
     protected $table = 'languages';
 

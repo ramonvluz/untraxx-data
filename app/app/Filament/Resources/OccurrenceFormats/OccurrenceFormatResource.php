@@ -18,7 +18,7 @@ class OccurrenceFormatResource extends Resource
 {
     protected static ?string $model = OccurrenceFormat::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedVideoCamera;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Administração';
 
@@ -29,6 +29,8 @@ class OccurrenceFormatResource extends Resource
     protected static ?string $pluralModelLabel = 'Formatos de ocorrência';
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static bool $isGloballySearchable = false;
 

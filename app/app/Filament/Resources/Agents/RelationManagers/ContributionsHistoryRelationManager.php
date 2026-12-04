@@ -24,7 +24,7 @@ class ContributionsHistoryRelationManager extends RelationManager
             TextColumn::make('end_date')->label('Fim')->date('d/m/Y'),
         ])->recordActions([
             Action::make('abrir')->label('Abrir projeto')
-                ->url(fn (ProjectContribution $record): string => ProjectResource::getUrl('edit', ['record' => $record->project])),
+                ->url(fn (ProjectContribution $record): string => ProjectResource::getUrl('view', ['record' => $record->project])),
         ]);
     }
 }

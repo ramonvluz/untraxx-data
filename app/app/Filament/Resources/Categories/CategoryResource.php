@@ -18,7 +18,7 @@ class CategoryResource extends Resource
 {
     protected static ?string $model = Category::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Administração';
 
@@ -29,6 +29,8 @@ class CategoryResource extends Resource
     protected static ?string $pluralModelLabel = 'Categorias';
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static bool $isGloballySearchable = false;
 

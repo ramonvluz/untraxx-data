@@ -7,5 +7,7 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateAgentType extends CreateRecord
 {
+    protected static ?string $title = 'Novo tipo de agente';
+
     protected static string $resource = AgentTypeResource::class;
 }

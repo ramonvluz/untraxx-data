@@ -18,7 +18,7 @@ class AgentTypeResource extends Resource
 {
     protected static ?string $model = AgentType::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Administração';
 
@@ -29,6 +29,8 @@ class AgentTypeResource extends Resource
     protected static ?string $pluralModelLabel = 'Tipos de agente';
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static bool $isGloballySearchable = false;
 

@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-class Category extends CanonicalModel
+class Category extends Vocabulary
 {
     protected $table = 'categories';
 

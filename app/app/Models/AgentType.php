@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-class AgentType extends CanonicalModel
+class AgentType extends Vocabulary
 {
     protected $table = 'agent_types';
 

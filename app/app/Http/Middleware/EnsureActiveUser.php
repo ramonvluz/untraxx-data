@@ -11,8 +11,9 @@ class EnsureActiveUser
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Releia a conta: uma sessão válida pode ter sido inativada em outra requisição.
-        if (! Filament::auth()->user()?->refresh()?->is_active) {
+        $user = Filament::auth()->user();
+
+        if ($user && ! $user->refresh()?->is_active) {
             Filament::auth()->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

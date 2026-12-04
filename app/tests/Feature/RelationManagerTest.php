@@ -21,6 +21,7 @@ use App\Models\Project;
 use App\Models\ProjectContribution;
 use App\Models\Source;
 use App\Models\SourceReference;
+use App\Models\SourceType;
 use App\Models\User;
 use Database\Seeders\VocabularySeeder;
 use Filament\Actions\CreateAction;
@@ -114,7 +115,7 @@ class RelationManagerTest extends TestCase
             TestAction::make('createOption')->schemaComponent('source_id'),
         ], [
             'title' => 'Fonte Rápida Fictícia',
-            'source_type' => 'Cartaz',
+            'source_type_id' => SourceType::create(['name' => 'Cartaz'])->id,
             'reference' => 'Referência fictícia',
         ])->assertHasNoActionErrors()
             ->callMountedAction()->assertHasNoActionErrors();

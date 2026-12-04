@@ -7,5 +7,7 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateOccurrence extends CreateRecord
 {
+    protected static ?string $title = 'Nova ocorrência';
+
     protected static string $resource = OccurrenceResource::class;
 }

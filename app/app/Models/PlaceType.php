@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-class PlaceType extends CanonicalModel
+class PlaceType extends Vocabulary
 {
     protected $table = 'place_types';
 

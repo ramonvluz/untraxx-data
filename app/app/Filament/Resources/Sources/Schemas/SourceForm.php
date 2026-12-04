@@ -2,8 +2,11 @@
 
 namespace App\Filament\Resources\Sources\Schemas;
 
+use App\Filament\Forms\VocabularyFields;
 use App\Models\Source;
+use App\Models\SourceType;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
@@ -20,7 +23,7 @@ class SourceForm
                     ->where('title', $get('title'))->when($record, fn ($query) => $query->where('id', '!=', $record->getKey()))->exists()
                     ? 'Já existe uma fonte com este título. Confira antes de continuar.'
                     : 'Confira fontes existentes antes de criar outra.'),
-            TextInput::make('source_type')->label('Tipo')->maxLength(160),
+            VocabularyFields::select(Select::make('source_type_id')->label('Tipo de fonte')->relationship('type', 'name'), SourceType::class, 'Novo tipo de fonte'),
             DatePicker::make('source_date')->label('Data completa conhecida')
                 ->helperText('Se só o ano for conhecido, deixe a data vazia e registre o ano nas notas.'),
             Textarea::make('reference')->label('Referência')->columnSpanFull(),

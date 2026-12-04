@@ -18,17 +18,19 @@ class MembershipRoleResource extends Resource
 {
     protected static ?string $model = MembershipRole::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Administração';
 
-    protected static ?string $navigationLabel = 'Vínculos institucionais';
+    protected static ?string $navigationLabel = 'Tipos de vínculo institucional';
 
-    protected static ?string $modelLabel = 'Vínculo institucional';
+    protected static ?string $modelLabel = 'Tipo de vínculo institucional';
 
-    protected static ?string $pluralModelLabel = 'Vínculos institucionais';
+    protected static ?string $pluralModelLabel = 'Tipos de vínculo institucional';
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static bool $isGloballySearchable = false;
 

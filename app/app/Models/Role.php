@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-class Role extends CanonicalModel
+class Role extends Vocabulary
 {
     protected $table = 'roles';
 

@@ -7,10 +7,14 @@ use App\Filament\Resources\Occurrences\OccurrenceResource;
 use App\Filament\Resources\Places\PlaceResource;
 use App\Filament\Resources\Projects\ProjectResource;
 use App\Filament\Resources\Sources\SourceResource;
+use App\Filament\Support\RecordPresentation;
 use App\Models\Agent;
+use App\Models\Membership;
 use App\Models\Occurrence;
+use App\Models\Participation;
 use App\Models\Place;
 use App\Models\Project;
+use App\Models\ProjectContribution;
 use App\Models\Source;
 use Filament\Widgets\Widget;
 
@@ -23,33 +27,46 @@ class HomeOverview extends Widget
     protected function getViewData(): array
     {
         $modules = [
-            ['label' => 'Agentes', 'resource' => AgentResource::class, 'model' => Agent::class, 'title' => 'display_name'],
-            ['label' => 'Projetos', 'resource' => ProjectResource::class, 'model' => Project::class, 'title' => 'name'],
-            ['label' => 'Ocorrências', 'resource' => OccurrenceResource::class, 'model' => Occurrence::class, 'title' => 'name'],
-            ['label' => 'Lugares', 'resource' => PlaceResource::class, 'model' => Place::class, 'title' => 'name'],
-            ['label' => 'Fontes', 'resource' => SourceResource::class, 'model' => Source::class, 'title' => 'title'],
+            ['label' => 'Agentes', 'create' => 'Novo agente', 'resource' => AgentResource::class, 'model' => Agent::class],
+            ['label' => 'Projetos', 'create' => 'Novo projeto', 'resource' => ProjectResource::class, 'model' => Project::class],
+            ['label' => 'Ocorrências', 'create' => 'Nova ocorrência', 'resource' => OccurrenceResource::class, 'model' => Occurrence::class],
+            ['label' => 'Lugares', 'create' => 'Novo lugar', 'resource' => PlaceResource::class, 'model' => Place::class],
+            ['label' => 'Fontes', 'create' => 'Nova fonte', 'resource' => SourceResource::class, 'model' => Source::class],
         ];
-
         $drafts = [];
-        $recent = collect();
-
         foreach ($modules as $module) {
-            $model = $module['model'];
-
-            if ($model !== Source::class) {
-                $drafts[$module['label']] = $model::query()->where('data_status', 'draft')->count();
+            if ($module['model'] !== Source::class) {
+                $drafts[] = [
+                    'label' => $module['label'],
+                    'count' => $module['model']::where('data_status', 'draft')->count(),
+                    'url' => $module['resource']::getUrl('index', ['filters' => ['data_status' => ['value' => 'draft']]]),
+                ];
             }
-
-            foreach ($model::query()->latest('updated_at')->limit(3)->get() as $record) {
-                $recent->push([
-                    'label' => $module['label'].': '.($record->{$module['title']} ?: 'Sem nome'),
-                    'url' => $module['resource']::getUrl('view', ['record' => $record]),
-                    'date' => $record->updated_at,
-                ]);
+        }
+        $pending = collect();
+        $recent = collect();
+        $models = [
+            'Agente' => Agent::class, 'Projeto' => Project::class, 'Ocorrência' => Occurrence::class,
+            'Lugar' => Place::class, 'Fonte' => Source::class, 'Participação' => Participation::class,
+            'Vínculo institucional' => Membership::class, 'Contribuição' => ProjectContribution::class,
+        ];
+        foreach ($models as $label => $model) {
+            $item = fn ($record): array => [
+                'label' => $label.': '.RecordPresentation::label($record),
+                'url' => RecordPresentation::url($record), 'date' => $record->updated_at,
+            ];
+            foreach ($model::latest('updated_at')->limit(5)->get() as $record) {
+                $recent->push($item($record));
+            }
+            if ($model !== Source::class) {
+                foreach ($model::where('data_status', 'draft')->latest('updated_at')->limit(8)->get() as $record) {
+                    $pending->push($item($record));
+                }
             }
         }
 
         return ['modules' => $modules, 'drafts' => $drafts,
-            'recent' => $recent->sortByDesc('date')->take(5)->values()];
+            'pending' => $pending->sortByDesc('date')->take(8),
+            'recent' => $recent->sortByDesc('date')->take(5)];
     }
 }

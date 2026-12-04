@@ -68,6 +68,8 @@ class FilamentFlowTest extends TestCase
         ])->callAction(TestAction::make(CreateAction::class)->table(), [
             'agent_id' => $agent->id,
             'credit_name' => 'Crédito Fictício',
+            'start_time' => '23:00',
+            'end_time' => '02:00',
             'languages' => [$language->id],
             'roles' => [$role->id],
             'data_status' => 'draft',
@@ -75,11 +77,13 @@ class FilamentFlowTest extends TestCase
 
         $participation = Participation::firstOrFail();
         $this->assertSame($agent->id, $participation->agent_id);
+        $this->assertSame('23:00:00', $participation->start_time);
+        $this->assertSame('02:00:00', $participation->end_time);
         $this->assertSame([$language->id], $participation->languages()->pluck('languages.id')->all());
         $this->assertSame([$role->id], $participation->roles()->pluck('roles.id')->all());
     }
 
-    public function test_who_crosses_tab_uses_participations_only(): void
+    public function test_agent_list_keeps_records_without_institutional_who_crosses_tab(): void
     {
         $type = AgentType::firstOrFail();
         $crossed = Agent::create(['display_name' => 'Participante Fictício', 'agent_type_id' => $type->id]);
@@ -89,9 +93,8 @@ class FilamentFlowTest extends TestCase
         Participation::create(['occurrence_id' => $occurrence->id, 'agent_id' => $crossed->id]);
 
         Livewire::test(ListAgents::class)
-            ->set('activeTab', 'quem_atravessa')
-            ->assertCanSeeTableRecords([$crossed])
-            ->assertCanNotSeeTableRecords([$other]);
+            ->assertDontSee('Quem atravessa')
+            ->assertCanSeeTableRecords([$crossed, $other]);
     }
 
     public function test_quick_agent_creation_in_participation_uses_canonical_agent(): void

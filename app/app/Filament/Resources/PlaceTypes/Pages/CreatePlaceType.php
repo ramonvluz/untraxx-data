@@ -7,5 +7,7 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreatePlaceType extends CreateRecord
 {
+    protected static ?string $title = 'Novo tipo de lugar';
+
     protected static string $resource = PlaceTypeResource::class;
 }

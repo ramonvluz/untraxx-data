@@ -11,6 +11,7 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Assets\Css;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -29,9 +30,19 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->brandLogo(fn () => view('filament.brand'))
+            ->brandLogoHeight('1.75rem')
             ->strictAuthorization()
+            ->databaseTransactions()
+            ->assets([Css::make('untraxx-panel', asset('css/untraxx-panel.css').'?v='.filemtime(public_path('css/untraxx-panel.css')))])
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => array_replace(Color::hex('#d7192d'), [
+                    400 => Color::convertToOklch('#f34b59'),
+                    500 => Color::convertToOklch('#d7192d'),
+                    600 => Color::convertToOklch('#bf1628'),
+                    700 => Color::convertToOklch('#9d1221'),
+                ]),
+                'gray' => Color::Neutral,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -55,8 +66,8 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,
                 EnsureActiveUser::class,
-            ]);
+                Authenticate::class,
+            ], isPersistent: true);
     }
 }

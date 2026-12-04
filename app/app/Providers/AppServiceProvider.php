@@ -9,6 +9,7 @@ use App\Models\Participation;
 use App\Models\Place;
 use App\Models\Project;
 use App\Models\ProjectContribution;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -27,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        FilamentTimezone::set(config('app.display_timezone'));
+
         Relation::enforceMorphMap([
             'agent' => Agent::class,
             'project' => Project::class,

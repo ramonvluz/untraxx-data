@@ -18,7 +18,7 @@ class LinkTypeResource extends Resource
 {
     protected static ?string $model = LinkType::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLink;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Administração';
 
@@ -29,6 +29,8 @@ class LinkTypeResource extends Resource
     protected static ?string $pluralModelLabel = 'Tipos de link';
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static bool $isGloballySearchable = false;
 

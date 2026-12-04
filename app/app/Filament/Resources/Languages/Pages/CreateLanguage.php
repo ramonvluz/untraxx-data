@@ -7,5 +7,7 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateLanguage extends CreateRecord
 {
+    protected static ?string $title = 'Nova linguagem';
+
     protected static string $resource = LanguageResource::class;
 }

@@ -9,18 +9,20 @@ use App\Filament\Resources\Sources\Pages\ViewSource;
 use App\Filament\Resources\Sources\RelationManagers\ReferencesRelationManager;
 use App\Filament\Resources\Sources\Schemas\SourceForm;
 use App\Filament\Resources\Sources\Tables\SourcesTable;
+use App\Filament\Support\RecordPresentation;
 use App\Models\Source;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class SourceResource extends Resource
 {
     protected static ?string $model = Source::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
     protected static ?string $navigationLabel = 'Fontes';
 
@@ -35,6 +37,11 @@ class SourceResource extends Resource
     public static function getGloballySearchableAttributes(): array
     {
         return ['title'];
+    }
+
+    public static function getGlobalSearchResultTitle(Model $record): string
+    {
+        return RecordPresentation::label($record);
     }
 
     public static function form(Schema $schema): Schema

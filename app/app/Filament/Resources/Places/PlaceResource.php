@@ -10,18 +10,20 @@ use App\Filament\Resources\Places\Pages\ViewPlace;
 use App\Filament\Resources\Places\RelationManagers\OccurrencesRelationManager;
 use App\Filament\Resources\Places\Schemas\PlaceForm;
 use App\Filament\Resources\Places\Tables\PlacesTable;
+use App\Filament\Support\RecordPresentation;
 use App\Models\Place;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class PlaceResource extends Resource
 {
     protected static ?string $model = Place::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
     protected static ?string $navigationLabel = 'Lugares';
 
@@ -36,6 +38,11 @@ class PlaceResource extends Resource
     public static function getGloballySearchableAttributes(): array
     {
         return ['name', 'city'];
+    }
+
+    public static function getGlobalSearchResultTitle(Model $record): string
+    {
+        return RecordPresentation::label($record);
     }
 
     public static function form(Schema $schema): Schema

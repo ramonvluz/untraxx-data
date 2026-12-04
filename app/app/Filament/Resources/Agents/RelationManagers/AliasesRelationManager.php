@@ -18,12 +18,18 @@ class AliasesRelationManager extends RelationManager
 {
     protected static string $relationship = 'aliases';
 
+    protected static ?string $title = 'Outros nomes';
+
+    protected static ?string $modelLabel = 'nome';
+
+    protected static ?string $pluralModelLabel = 'outros nomes';
+
     public function form(Schema $schema): Schema
     {
         return $schema
             ->components([
                 TextInput::make('alias')
-                    ->label('Alias')
+                    ->label('Nome')
                     ->required()
                     ->maxLength(255)
                     ->rule(fn ($livewire, ?Model $record) => Rule::unique('agent_aliases', 'alias')
@@ -38,14 +44,14 @@ class AliasesRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('alias')
             ->columns([
-                TextColumn::make('alias')
+                TextColumn::make('alias')->label('Nome')
                     ->searchable(),
             ])
             ->filters([
                 //
             ])
             ->headerActions([
-                CreateAction::make(),
+                CreateAction::make()->label('Adicionar nome')->modalHeading('Adicionar nome'),
             ])
             ->recordActions([
                 EditAction::make(),

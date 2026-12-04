@@ -7,5 +7,7 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateSource extends CreateRecord
 {
+    protected static ?string $title = 'Nova fonte';
+
     protected static string $resource = SourceResource::class;
 }

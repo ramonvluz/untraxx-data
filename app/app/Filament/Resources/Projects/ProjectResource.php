@@ -12,18 +12,20 @@ use App\Filament\Resources\Projects\RelationManagers\ContributionsRelationManage
 use App\Filament\Resources\Projects\RelationManagers\OccurrencesRelationManager;
 use App\Filament\Resources\Projects\Schemas\ProjectForm;
 use App\Filament\Resources\Projects\Tables\ProjectsTable;
+use App\Filament\Support\RecordPresentation;
 use App\Models\Project;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class ProjectResource extends Resource
 {
     protected static ?string $model = Project::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMusicalNote;
 
     protected static ?string $navigationLabel = 'Projetos';
 
@@ -38,6 +40,11 @@ class ProjectResource extends Resource
     public static function getGloballySearchableAttributes(): array
     {
         return ['name'];
+    }
+
+    public static function getGlobalSearchResultTitle(Model $record): string
+    {
+        return RecordPresentation::label($record);
     }
 
     public static function form(Schema $schema): Schema

@@ -1,0 +1,128 @@
+/* Institutional palette; Filament continues to own component layout and states. */
+.fi-body {
+    --untraxx-paper: #fffff9;
+    --untraxx-chrome: #f3f0e8;
+    --untraxx-ink: #0b0b0b;
+    --untraxx-accent: #d7192d;
+    --untraxx-link: #0b0b0b;
+    --untraxx-link-hover: #d7192d;
+    --untraxx-line: rgb(11 11 11 / 18%);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background-color: var(--untraxx-paper);
+}
+.dark .fi-body {
+    --untraxx-paper: #0b0b0b;
+    --untraxx-chrome: #171717;
+    --untraxx-ink: #fffff9;
+    --untraxx-accent: #f34b59;
+    --untraxx-link: #fffff9;
+    --untraxx-link-hover: #f34b59;
+    --untraxx-line: rgb(255 255 249 / 18%);
+}
+.fi-body .fi-topbar,
+.fi-body.fi-body-has-topbar .fi-sidebar-header {
+    background-color: var(--untraxx-chrome);
+    border-bottom: 1px solid var(--untraxx-line);
+    box-shadow: none;
+}
+.fi-body .fi-topbar-ctn::after,
+.fi-body .fi-sidebar-header::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 1.5rem;
+    bottom: 0;
+    width: 3rem;
+    height: 2px;
+    background-color: var(--untraxx-accent);
+    pointer-events: none;
+}
+.fi-body .fi-sidebar-header { position: relative; }
+.fi-body .fi-sidebar { background-color: var(--untraxx-paper); }
+.fi-body .fi-header-heading {
+    color: var(--untraxx-ink);
+    font-family: "Arial Narrow", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    letter-spacing: -.035em;
+}
+.fi-body .fi-section-header-heading { letter-spacing: -.015em; }
+.fi-body .fi-sidebar-group-label { letter-spacing: .035em; }
+
+/* Native brandLogo slot, shared by the topbar, mobile sidebar and login. */
+.untraxx-brand {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    gap: .75rem;
+    white-space: nowrap;
+    color: var(--untraxx-ink);
+}
+.untraxx-brand-wordmark {
+    font-family: "Arial Narrow", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -.075em;
+}
+.untraxx-brand-wordmark i { font-style: italic; }
+
+.fi-topbar-start > a,
+.fi-sidebar-header-logo-ctn > a {
+    border-radius: 2px;
+    outline-offset: 4px;
+}
+.fi-topbar-start > a:focus-visible,
+.fi-sidebar-header-logo-ctn > a:focus-visible {
+    outline: 2px solid var(--untraxx-link-hover);
+}
+
+/* Links retain native semantic colors for danger, warning and success. */
+.fi-body .fi-link:is(.fi-color-primary, .fi-color-gray) {
+    color: var(--untraxx-link);
+    text-underline-offset: .22em;
+    text-decoration-thickness: 1px;
+}
+.fi-body .fi-link:is(.fi-color-primary, .fi-color-gray):not(.fi-disabled):not([disabled]):is(:hover, :focus-visible) {
+    color: var(--untraxx-link-hover);
+    text-decoration-line: underline;
+}
+.fi-body .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: var(--untraxx-link);
+}
+.fi-body .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    box-shadow: inset 2px 0 var(--untraxx-accent);
+}
+.fi-body .fi-sidebar-item-btn:focus-visible {
+    outline: 2px solid var(--untraxx-link-hover);
+    outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+    .fi-topbar-start > a:hover .untraxx-brand-wordmark,
+    .fi-sidebar-header-logo-ctn > a:hover .untraxx-brand-wordmark {
+        color: var(--untraxx-link-hover);
+    }
+    .fi-body .fi-sidebar-item > .fi-sidebar-item-btn:hover > .fi-sidebar-item-label {
+        color: var(--untraxx-link-hover);
+        text-decoration: underline;
+        text-decoration-color: var(--untraxx-accent);
+        text-underline-offset: .3em;
+    }
+}
+.fi-body ::selection { background-color: #d7192d; color: #fff; }
+
+.untraxx-home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.untraxx-home-grid > *, .untraxx-home-recent { min-width: 0; }
+.untraxx-home-list { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.untraxx-home-list li { line-height: 1.6; overflow-wrap: anywhere; }
+.untraxx-home-description { display: inline; color: #52525b; font-size: .875rem; line-height: 1.6; }
+p.untraxx-home-description { display: block; margin-bottom: 1rem; }
+.untraxx-home-counts { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.dark .untraxx-home-description { color: #a1a1aa; }
+@media (min-width: 1024px) {
+    .untraxx-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .untraxx-home-recent { grid-column: 1 / -1; }
+}
+@media (max-width: 639px) {
+    .untraxx-home-grid { gap: 1.25rem; }
+    .untraxx-home-list { gap: .875rem; }
+    .fi-body .fi-topbar-ctn::after { inset-inline-start: 1rem; width: 2.25rem; }
+}

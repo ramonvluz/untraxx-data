@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Categories\Schemas;
 
-use Filament\Forms\Components\TextInput;
+use App\Filament\Forms\VocabularyFields;
 use Filament\Schemas\Schema;
 
 class CategoryForm
@@ -10,7 +10,7 @@ class CategoryForm
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->label('Nome')->required()->maxLength(160)->unique(ignoreRecord: true),
+            VocabularyFields::name(),
         ]);
     }
 }

@@ -24,7 +24,7 @@ class ParticipationsHistoryRelationManager extends RelationManager
             TextColumn::make('credit_name')->label('Crédito'),
         ])->recordActions([
             Action::make('abrir')->label('Abrir ocorrência')
-                ->url(fn (Participation $record): string => OccurrenceResource::getUrl('edit', ['record' => $record->occurrence])),
+                ->url(fn (Participation $record): string => OccurrenceResource::getUrl('view', ['record' => $record->occurrence])),
         ]);
     }
 }

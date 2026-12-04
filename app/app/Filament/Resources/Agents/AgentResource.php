@@ -14,18 +14,20 @@ use App\Filament\Resources\Agents\RelationManagers\MembershipsRelationManager;
 use App\Filament\Resources\Agents\RelationManagers\ParticipationsHistoryRelationManager;
 use App\Filament\Resources\Agents\Schemas\AgentForm;
 use App\Filament\Resources\Agents\Tables\AgentsTable;
+use App\Filament\Support\RecordPresentation;
 use App\Models\Agent;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class AgentResource extends Resource
 {
     protected static ?string $model = Agent::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
     protected static ?string $navigationLabel = 'Agentes';
 
@@ -40,6 +42,11 @@ class AgentResource extends Resource
     public static function getGloballySearchableAttributes(): array
     {
         return ['display_name', 'aliases.alias'];
+    }
+
+    public static function getGlobalSearchResultTitle(Model $record): string
+    {
+        return RecordPresentation::label($record);
     }
 
     public static function form(Schema $schema): Schema

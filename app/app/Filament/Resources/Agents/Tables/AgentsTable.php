@@ -15,14 +15,14 @@ class AgentsTable
     public static function configure(Table $table): Table
     {
         return $table->columns([
-            TextColumn::make('display_name')->label('Nome público')->searchable()->sortable(),
+            TextColumn::make('display_name')->label('Nome público')->searchable(query: fn ($query, string $search) => $query->where(fn ($q) => $q->where('display_name', 'like', '%'.$search.'%')->orWhereHas('aliases', fn ($q) => $q->where('alias', 'like', '%'.$search.'%'))))->sortable(),
             TextColumn::make('type.name')->label('Tipo'),
-            TextColumn::make('data_status')->label('Curadoria')->formatStateUsing(fn (string $state) => $state === 'verified' ? 'Verificado' : 'Em preenchimento'),
+            TextColumn::make('data_status')->label('Status dos dados')->formatStateUsing(fn (string $state) => $state === 'verified' ? 'Verificado' : 'Em preenchimento'),
             IconColumn::make('is_active')->label('Ativo')->boolean(),
             TextColumn::make('updated_at')->label('Alterado em')->dateTime('d/m/Y H:i')->sortable(),
         ])->filters([
             SelectFilter::make('agent_type_id')->label('Tipo')->relationship('type', 'name'),
-            SelectFilter::make('data_status')->label('Curadoria')->options(['draft' => 'Em preenchimento', 'verified' => 'Verificado']),
+            SelectFilter::make('data_status')->label('Status dos dados')->options(['draft' => 'Em preenchimento', 'verified' => 'Verificado']),
             TernaryFilter::make('is_active')->label('Ativo'),
         ])->recordActions([ViewAction::make(), EditAction::make()]);
     }

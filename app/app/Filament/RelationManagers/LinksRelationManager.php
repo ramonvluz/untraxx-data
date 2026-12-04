@@ -2,6 +2,8 @@
 
 namespace App\Filament\RelationManagers;
 
+use App\Filament\Forms\VocabularyFields;
+use App\Models\LinkType;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -18,12 +20,16 @@ class LinksRelationManager extends RelationManager
 
     protected static ?string $title = 'Links externos';
 
+    protected static ?string $modelLabel = 'link';
+
+    protected static ?string $pluralModelLabel = 'links';
+
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Select::make('link_type_id')->label('Tipo')->relationship('linkType', 'name')->required()->searchable()->preload(),
+            VocabularyFields::select(Select::make('link_type_id')->label('Tipo')->relationship('linkType', 'name')->required(), LinkType::class, 'Novo tipo de link'),
             TextInput::make('url')->label('URL')->url()->required(),
-            TextInput::make('label')->label('Rótulo')->maxLength(255),
+            TextInput::make('label')->label('Texto do link')->maxLength(255),
         ]);
     }
 
@@ -31,9 +37,9 @@ class LinksRelationManager extends RelationManager
     {
         return $table->columns([
             TextColumn::make('linkType.name')->label('Tipo'),
-            TextColumn::make('label')->label('Rótulo'),
+            TextColumn::make('label')->label('Texto do link'),
             TextColumn::make('url')->label('URL')->url(fn ($record) => $record->url, shouldOpenInNewTab: true)->limit(60),
-        ])->headerActions([CreateAction::make()])
+        ])->headerActions([CreateAction::make()->label('Adicionar link')->modalHeading('Adicionar link')])
             ->recordActions([EditAction::make(), DeleteAction::make()->requiresConfirmation()]);
     }
 }

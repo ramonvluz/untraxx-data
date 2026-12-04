@@ -22,7 +22,7 @@ class OccurrencesRelationManager extends RelationManager
             TextColumn::make('name')->label('Ocorrência')->placeholder('Sem nome'),
             TextColumn::make('start_date')->label('Data inicial')->date('d/m/Y'),
         ])->recordActions([
-            Action::make('abrir')->label('Abrir')->url(fn (Occurrence $record): string => OccurrenceResource::getUrl('edit', ['record' => $record])),
+            Action::make('abrir')->label('Abrir')->url(fn (Occurrence $record): string => OccurrenceResource::getUrl('view', ['record' => $record])),
         ]);
     }
 }

@@ -7,5 +7,7 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateRole extends CreateRecord
 {
+    protected static ?string $title = 'Nova função';
+
     protected static string $resource = RoleResource::class;
 }
